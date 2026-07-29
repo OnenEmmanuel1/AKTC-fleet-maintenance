@@ -1,0 +1,276 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main-container">
+  <%- include('../partials/navbar') %>
+  
+  <main class="aktc-main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 mb-1">Safety & Compliance Dashboard</h1>
+        <p class="text-secondary small mb-0">Record safety inspections, manage driver compliance, and log road incident reports</p>
+      </div>
+      <div class="text-secondary small">
+        System Date: <strong>2026-07-10</strong>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Inspections Column (Left) -->
+      <div class="col-lg-7">
+        <!-- Record Safety Inspection Card -->
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">🛡️ Record Vehicle Safety Inspection</h2>
+          </div>
+          <div class="aktc-card-body">
+            <div id="inspect-alert-container"></div>
+            
+            <form id="aktc-inspect-form">
+              <div class="aktc-grid-2">
+                <div class="aktc-form-group">
+                  <label for="inspect-vehicle" class="aktc-label">Vehicle Plate</label>
+                  <select id="inspect-vehicle" class="aktc-select" required>
+                    <option value="" disabled selected>-- Select Vehicle --</option>
+                    <% vehicles.forEach(v => { %>
+                      <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.model %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                
+                <div class="aktc-form-group">
+                  <label for="inspect-date" class="aktc-label">Inspection Date</label>
+                  <input type="date" id="inspect-date" class="aktc-input" required>
+                </div>
+              </div>
+
+              <!-- Checklist Grid -->
+              <h3 class="h6 mb-2">Technical Checklist Checkpoints</h3>
+              <div class="aktc-checklist-grid">
+                <div class="aktc-checklist-item">
+                  <label class="aktc-label small mb-1">Braking System</label>
+                  <select id="chk-brakes" class="aktc-select aktc-checkpoint-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="aktc-label small mb-1">Tire Condition</label>
+                  <select id="chk-tires" class="aktc-select aktc-checkpoint-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="aktc-label small mb-1">Lights / Indicator</label>
+                  <select id="chk-lights" class="aktc-select aktc-checkpoint-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="aktc-label small mb-1">Steering / Susp.</label>
+                  <select id="chk-steering" class="aktc-select aktc-checkpoint-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="aktc-label small mb-1">Fluids & Leaks</label>
+                  <select id="chk-fluids" class="aktc-select aktc-checkpoint-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="inspect-overall" class="aktc-label">Overall Evaluation</label>
+                <select id="inspect-overall" class="aktc-select" required>
+                  <option value="pass">PASS (Meets roadworthy standards)</option>
+                  <option value="fail">FAIL (Defects detected - alert triggered)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="aktc-btn aktc-btn-primary w-100">
+                🛡️ File Safety Inspection
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Recent Inspections History -->
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">Inspection Log History</h2>
+          </div>
+          <div class="aktc-card-body p-0">
+            <div class="aktc-list-container">
+              <% if (inspections.length === 0) { %>
+                <div class="text-center text-secondary small py-4">No safety logs recorded.</div>
+              <% } else { %>
+                <% inspections.forEach(ins => { %>
+                  <div class="aktc-list-row">
+                    <div class="aktc-list-row-header">
+                      <div class="aktc-list-row-title">
+                        <%= ins.plate_number %>
+                      </div>
+                      <span class="aktc-badge aktc-badge-<%= ins.overall_result === 'pass' ? 'low' : 'high' %>">
+                        <%= ins.overall_result %>
+                      </span>
+                    </div>
+                    <div class="aktc-list-row-sub">
+                      <span>Inspector: <strong><%= ins.inspector_name %></strong></span>
+                      <span class="aktc-arrow-separator">───🛡️───</span>
+                      <span>Checked: <%= ins.inspected_at.toISOString().slice(0, 10) %></span>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance & Incidents Column (Right) -->
+      <div class="col-lg-5">
+        <!-- Update Driver Compliance Profile -->
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">👤 Update Driver Compliance Profiling</h2>
+          </div>
+          <div class="aktc-card-body">
+            <div id="compliance-alert-container"></div>
+            
+            <form id="aktc-compliance-form">
+              <div class="aktc-form-group">
+                <label for="compl-driver" class="aktc-label">Select Driver</label>
+                <select id="compl-driver" class="aktc-select" required>
+                  <option value="" disabled selected>-- Select Driver --</option>
+                  <% driverCompliance.forEach(d => { %>
+                    <option value="<%= d.id %>"><%= d.name %> - <%= d.license_number %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="compl-license-expiry" class="aktc-label">License Expiry Date</label>
+                <input type="date" id="compl-license-expiry" class="aktc-input" required>
+              </div>
+
+              <div class="aktc-grid-2">
+                <div class="aktc-form-group">
+                  <label for="compl-training" class="aktc-label">Training Status</label>
+                  <select id="compl-training" class="aktc-select" required>
+                    <option value="1">Completed / Compliant</option>
+                    <option value="0">Incomplete / Lapsed</option>
+                  </select>
+                </div>
+
+                <div class="aktc-form-group">
+                  <label for="compl-compliance-expiry" class="aktc-label">Compliance Expiry</label>
+                  <input type="date" id="compl-compliance-expiry" class="aktc-input" required>
+                </div>
+              </div>
+
+              <button type="submit" class="aktc-btn aktc-btn-secondary w-100 mt-2">
+                Update Driver Compliance Credentials
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Log Fleet Incident -->
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">⚠️ Log Fleet Incident / Accident</h2>
+          </div>
+          <div class="aktc-card-body">
+            <div id="incident-alert-container"></div>
+            
+            <form id="aktc-incident-form">
+              <div class="aktc-form-group">
+                <label for="inc-vehicle" class="aktc-label">Incident Vehicle</label>
+                <select id="inc-vehicle" class="aktc-select" required>
+                  <option value="" disabled selected>-- Select Plate --</option>
+                  <% vehicles.forEach(v => { %>
+                    <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.model %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="inc-driver" class="aktc-label">Involved Driver</label>
+                <select id="inc-driver" class="aktc-select" required>
+                  <option value="" disabled selected>-- Select Driver --</option>
+                  <% drivers.forEach(d => { %>
+                    <option value="<%= d.id %>"><%= d.name %> (<%= d.license_number %>)</option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="aktc-grid-2">
+                <div class="aktc-form-group">
+                  <label for="inc-severity" class="aktc-label">Incident Severity</label>
+                  <select id="inc-severity" class="aktc-select" required>
+                    <option value="minor">Minor Damage</option>
+                    <option value="medium">Medium Severity</option>
+                    <option value="major">Major Accident</option>
+                  </select>
+                </div>
+
+                <div class="aktc-form-group">
+                  <label for="inc-date" class="aktc-label">Incident Date</label>
+                  <input type="date" id="inc-date" class="aktc-input" required>
+                </div>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="inc-desc" class="aktc-label">Accident Description</label>
+                <textarea id="inc-desc" class="aktc-textarea" placeholder="Detail any injuries, collisions, or structural damage..." required></textarea>
+              </div>
+
+              <button type="submit" class="aktc-btn aktc-btn-danger w-100">
+                🚨 File Road Incident Report
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Logged Incidents History -->
+    <div class="aktc-card">
+      <div class="aktc-card-header">
+        <h2 class="aktc-card-title">Logged Incidents History</h2>
+      </div>
+      <div class="aktc-card-body p-0">
+        <div class="aktc-list-container">
+          <% if (incidents.length === 0) { %>
+            <div class="text-center text-secondary small py-4">No incidents logged. Safe operations.</div>
+          <% } else { %>
+            <% incidents.forEach(inc => { %>
+              <div class="aktc-list-row">
+                <div class="aktc-list-row-header">
+                  <div class="aktc-list-row-title">
+                    <%= inc.plate_number %> <span class="text-secondary small" style="font-weight: normal; margin-left: 0.5rem;">Driver: <%= inc.driver_name %></span>
+                  </div>
+                  <span class="aktc-badge aktc-badge-<%= inc.severity === 'minor' ? 'low' : (inc.severity === 'medium' ? 'medium' : 'high') %>">
+                    <%= inc.severity %>
+                  </span>
+                </div>
+                <div class="aktc-list-row-sub">
+                  <span><%= inc.description %></span>
+                  <span class="aktc-arrow-separator">───🚨───</span>
+                  <span>Occurred: <strong><%= inc.occurred_at.toISOString().slice(0, 10) %></strong></span>
+                </div>
+              </div>
+            <% }) %>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

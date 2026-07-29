@@ -1,0 +1,274 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main-container">
+  <%- include('../partials/navbar') %>
+  
+  <main class="aktc-main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 mb-1">Administrative Overview</h1>
+        <p class="text-secondary small mb-0">Akwa Ibom Transport Company Fleet Performance & Risk Dashboard</p>
+      </div>
+      <div class="text-secondary small">
+        System Date: <strong>2026-07-10</strong>
+      </div>
+    </div>
+
+    <!-- Summary Widgets Row -->
+    <div class="aktc-grid-4">
+      <div class="aktc-stat-widget">
+        <div class="aktc-stat-icon aktc-danger-bg">⚠️</div>
+        <div class="aktc-stat-info">
+          <div class="aktc-stat-label">High Risk Vehicles</div>
+          <div class="aktc-stat-val"><%= stats.high_risk_vehicles %></div>
+        </div>
+      </div>
+      
+      <div class="aktc-stat-widget">
+        <div class="aktc-stat-icon aktc-danger-bg">👤</div>
+        <div class="aktc-stat-info">
+          <div class="aktc-stat-label">High Risk Drivers</div>
+          <div class="aktc-stat-val"><%= stats.high_risk_drivers %></div>
+        </div>
+      </div>
+
+      <div class="aktc-stat-widget">
+        <div class="aktc-stat-icon aktc-warning-bg">🔧</div>
+        <div class="aktc-stat-info">
+          <div class="aktc-stat-label">Overdue Services</div>
+          <div class="aktc-stat-val"><%= stats.overdue_count %></div>
+        </div>
+      </div>
+
+      <div class="aktc-stat-widget">
+        <div class="aktc-stat-icon aktc-primary-bg">💥</div>
+        <div class="aktc-stat-info">
+          <div class="aktc-stat-label">Logged Incidents</div>
+          <div class="aktc-stat-val"><%= stats.total_incidents %></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fleet Safety Status Overview (Multi-segment progress bar) -->
+    <%
+      let lowCount = 0, medCount = 0, highCount = 0;
+      vehicles.forEach(v => {
+        if (v.risk_category === 'high') highCount++;
+        else if (v.risk_category === 'medium') medCount++;
+        else lowCount++;
+      });
+      const totalVehicles = vehicles.length || 1;
+      const lowPct = Math.round((lowCount / totalVehicles) * 100);
+      const medPct = Math.round((medCount / totalVehicles) * 100);
+      const highPct = Math.round((highCount / totalVehicles) * 100);
+    %>
+    <div class="aktc-card">
+      <div class="aktc-card-header">
+        <h2 class="aktc-card-title">Fleet Safety Status Overview</h2>
+        <span class="text-secondary small">Safety distribution across <%= vehicles.length %> vehicles</span>
+      </div>
+      <div class="aktc-card-body">
+        <div class="aktc-multi-progress mb-3">
+          <div class="aktc-multi-progress-segment" style="width: <%= lowPct %>%; background-color: var(--aktc-success);" title="Low Risk: <%= lowPct %>%"></div>
+          <div class="aktc-multi-progress-segment" style="width: <%= medPct %>%; background-color: var(--aktc-warning);" title="Medium Risk: <%= medPct %>%"></div>
+          <div class="aktc-multi-progress-segment" style="width: <%= highPct %>%; background-color: var(--aktc-danger);" title="High Risk: <%= highPct %>%"></div>
+        </div>
+        <div class="d-flex justify-content-between text-secondary small flex-wrap gap-2">
+          <span>🟢 Low Risk: <strong><%= lowCount %></strong> (<%= lowPct %>%)</span>
+          <span>🟡 Medium Risk: <strong><%= medCount %></strong> (<%= medPct %>%)</span>
+          <span>🔴 High Risk: <strong><%= highCount %></strong> (<%= highPct %>%)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vehicles & Drivers Lists Grid -->
+    <div class="aktc-grid-2">
+      <!-- Vehicles Risk Status -->
+      <div class="aktc-card">
+        <div class="aktc-card-header">
+          <h2 class="aktc-card-title">Fleet Vehicles Risk Metrics</h2>
+          <span class="text-secondary small">Sorted by risk level</span>
+        </div>
+        <div class="aktc-card-body p-0">
+          <div class="aktc-list-container">
+            <% vehicles.forEach(vehicle => { %>
+              <div class="aktc-list-row">
+                <div class="aktc-list-row-header">
+                  <div class="aktc-list-row-title">
+                    <%= vehicle.plate_number %>
+                    <span class="aktc-badge aktc-badge-<%= vehicle.risk_category || 'low' %>" style="margin-left: 0.5rem;"><%= vehicle.risk_category || 'low' %></span>
+                  </div>
+                  
+                  <div style="flex-shrink: 0;" title="Risk Score: <%= vehicle.risk_score || 0 %>%">
+                    <svg class="aktc-progress-ring" width="36" height="36">
+                      <circle class="aktc-progress-ring-bg" stroke="#f1f5f9" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                      <circle class="aktc-progress-ring-fill aktc-<%= vehicle.risk_category || 'low' %>" stroke-dasharray="87.9" stroke-dashoffset="<%= 87.9 - (87.9 * (vehicle.risk_score || 0) / 100) %>" stroke-width="3" fill="transparent" r="14" cx="18" cy="18" stroke-linecap="round"/>
+                      <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="8" font-weight="700" fill="var(--aktc-primary)"><%= vehicle.risk_score || 0 %></text>
+                    </svg>
+                  </div>
+                </div>
+                <div class="aktc-list-row-sub">
+                  <span><%= vehicle.model %></span>
+                  <span class="aktc-arrow-separator">───🚛───</span>
+                  <span>Route: <strong><%= vehicle.assigned_route %></strong></span>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drivers Risk Status -->
+      <div class="aktc-card">
+        <div class="aktc-card-header">
+          <h2 class="aktc-card-title">Driver Compliance & Safety</h2>
+          <span class="text-secondary small">Sorted by risk level</span>
+        </div>
+        <div class="aktc-card-body p-0">
+          <div class="aktc-list-container">
+            <% drivers.forEach(driver => { %>
+              <div class="aktc-list-row">
+                <div class="aktc-list-row-header">
+                  <div class="aktc-list-row-title">
+                    <%= driver.name %>
+                    <span class="aktc-badge aktc-badge-<%= driver.risk_category || 'low' %>" style="margin-left: 0.5rem;"><%= driver.risk_category || 'low' %></span>
+                  </div>
+                  
+                  <div style="flex-shrink: 0;" title="Risk Score: <%= driver.risk_score || 0 %>%">
+                    <svg class="aktc-progress-ring" width="36" height="36">
+                      <circle class="aktc-progress-ring-bg" stroke="#f1f5f9" stroke-width="3" fill="transparent" r="14" cx="18" cy="18"/>
+                      <circle class="aktc-progress-ring-fill aktc-<%= driver.risk_category || 'low' %>" stroke-dasharray="87.9" stroke-dashoffset="<%= 87.9 - (87.9 * (driver.risk_score || 0) / 100) %>" stroke-width="3" fill="transparent" r="14" cx="18" cy="18" stroke-linecap="round"/>
+                      <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="8" font-weight="700" fill="var(--aktc-primary)"><%= driver.risk_score || 0 %></text>
+                    </svg>
+                  </div>
+                </div>
+                <div class="aktc-list-row-sub">
+                  <span>License: <strong><%= driver.license_number %></strong></span>
+                  <span class="aktc-arrow-separator">───🎓───</span>
+                  <% 
+                    const expDate = new Date(driver.license_expiry);
+                    const isExpired = expDate < new Date();
+                  %>
+                  <span style="<%= isExpired ? 'color: var(--aktc-danger); font-weight:600' : '' %>">
+                    Expiry: <%= driver.license_expiry.toISOString().slice(0, 10) %>
+                  </span>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analytical Report Generator Module -->
+    <div class="aktc-card">
+      <div class="aktc-card-header">
+        <h2 class="aktc-card-title">Analytical Report Compilation Portal</h2>
+        <span class="text-secondary small">Export aggregated metrics</span>
+      </div>
+      <div class="aktc-card-body">
+        <form id="aktc-report-form">
+          <div class="aktc-filter-bar">
+            <!-- Scope Selector -->
+            <div class="aktc-filter-item">
+              <label for="report-scope">Filter Scope</label>
+              <select id="report-scope" class="aktc-select" required>
+                <option value="vehicle">By Individual Vehicle</option>
+                <option value="driver">By Driver safety</option>
+                <option value="route">By Transport Route</option>
+                <option value="time_period">By Time Period (Logs)</option>
+                <option value="risk_category">By Risk Evaluation Category</option>
+              </select>
+            </div>
+
+            <!-- Vehicle Filter Option -->
+            <div class="aktc-filter-item" id="filter-vehicle-wrapper">
+              <label for="report-vehicle">Select Vehicle</label>
+              <select id="report-vehicle" class="aktc-select">
+                <option value="">-- All Vehicles --</option>
+                <% vehicles.forEach(v => { %>
+                  <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.model %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- Driver Filter Option -->
+            <div class="aktc-filter-item" id="filter-driver-wrapper" style="display:none;">
+              <label for="report-driver">Select Driver</label>
+              <select id="report-driver" class="aktc-select">
+                <option value="">-- All Drivers --</option>
+                <% drivers.forEach(d => { %>
+                  <option value="<%= d.id %>"><%= d.name %> (<%= d.license_number %>)</option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- Route Filter Option -->
+            <div class="aktc-filter-item" id="filter-route-wrapper" style="display:none;">
+              <label for="report-route">Enter Route</label>
+              <select id="report-route" class="aktc-select">
+                <option value="">-- Select Route --</option>
+                <% 
+                  const routesList = [...new Set(vehicles.map(v => v.assigned_route))];
+                  routesList.forEach(route => {
+                %>
+                  <option value="<%= route %>"><%= route %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <!-- Time Period Date Inputs -->
+            <div class="aktc-filter-item" id="filter-date-wrapper" style="display:none; flex: 2 1 300px;">
+              <div class="d-flex gap-2">
+                <div class="flex-grow-1">
+                  <label for="report-start-date">Start Date</label>
+                  <input type="date" id="report-start-date" class="aktc-input">
+                </div>
+                <div class="flex-grow-1">
+                  <label for="report-end-date">End Date</label>
+                  <input type="date" id="report-end-date" class="aktc-input">
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk Category Filter Option -->
+            <div class="aktc-filter-item" id="filter-risk-wrapper" style="display:none;">
+              <label for="report-risk">Risk Level</label>
+              <select id="report-risk" class="aktc-select">
+                <option value="">-- All Categories --</option>
+                <option value="low">Low Risk</option>
+                <option value="medium">Medium Risk</option>
+                <option value="high">High Risk</option>
+              </select>
+            </div>
+
+            <div style="flex: 0 0 auto;">
+              <button type="submit" class="aktc-btn aktc-btn-primary">Generate Report</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Dynamic Results Display -->
+        <div id="aktc-report-results" style="display: none; margin-top: 1.5rem;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="h6 mb-0">Compiled Report Data</h3>
+            <button id="aktc-csv-export-btn" class="aktc-btn aktc-btn-secondary" style="font-size: 0.8rem; padding: 0.4rem 0.8rem; display: none;">
+              📥 Export to CSV
+            </button>
+          </div>
+          <div class="aktc-table-responsive" style="border: 1px solid var(--aktc-border); border-radius: 6px;">
+            <table class="aktc-table mb-0">
+              <thead>
+                <tr id="aktc-report-headers"></tr>
+              </thead>
+              <tbody id="aktc-report-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,160 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main-container">
+  <%- include('../partials/navbar') %>
+  
+  <main class="aktc-main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 mb-1">Driver Profile Console</h1>
+        <p class="text-secondary small mb-0">Review your license status, compliance achievements, assigned vehicle, and safety incidents</p>
+      </div>
+      <div class="text-secondary small">
+        System Date: <strong>2026-07-10</strong>
+      </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="aktc-grid-3">
+      <!-- License Compliance Status -->
+      <div class="aktc-stat-widget">
+        <% 
+          const licExp = new Date(driver.license_expiry);
+          const licExpired = licExp < new Date();
+        %>
+        <div class="aktc-stat-icon <%= licExpired ? 'aktc-danger-bg' : 'aktc-success-bg' %>">🪪</div>
+        <div class="aktc-stat-info">
+          <div class="aktc-stat-label">Driver License Number</div>
+          <div class="aktc-stat-val" style="font-size: 1.15rem; margin-top: 0.25rem;"><%= driver.license_number %></div>
+          <div class="text-secondary small">Expires: <strong class="<%= licExpired ? 'text-danger' : 'text-success' %>"><%= driver.license_expiry.toISOString().slice(0, 10) %></strong></div>
+        </div>
+      </div>
+
+      <!-- Training Compliance Status -->
+      <div class="aktc-stat-widget">
+        <% 
+          const compExp = new Date(driver.compliance_expiry);
+          const compExpired = compExp < new Date();
+        %>
+        <div class="aktc-stat-icon <%= (driver.training_completed && !compExpired) ? 'aktc-success-bg' : 'aktc-danger-bg' %>">🎓</div>
+        <div class="aktc-stat-info">
+          <div class="aktc-stat-label">Compliance Training</div>
+          <div class="aktc-stat-val" style="font-size: 1.15rem; margin-top: 0.25rem;">
+            <%= driver.training_completed ? 'Completed' : 'Lapsed / Pending' %>
+          </div>
+          <div class="text-secondary small">Expires: <strong class="<%= compExpired ? 'text-danger' : 'text-success' %>"><%= driver.compliance_expiry.toISOString().slice(0, 10) %></strong></div>
+        </div>
+      </div>
+
+      <!-- Driver Composite Risk -->
+      <div class="aktc-stat-widget">
+        <div style="flex-shrink: 0;" title="Risk Score: <%= driver.risk_score || 0 %>%">
+          <svg class="aktc-progress-ring" width="48" height="48">
+            <circle class="aktc-progress-ring-bg" stroke="#f1f5f9" stroke-width="4" fill="transparent" r="20" cx="24" cy="24"/>
+            <circle class="aktc-progress-ring-fill aktc-<%= driver.risk_category || 'low' %>" stroke-dasharray="125.6" stroke-dashoffset="<%= 125.6 - (125.6 * (driver.risk_score || 0) / 100) %>" stroke-width="4" fill="transparent" r="20" cx="24" cy="24" stroke-linecap="round"/>
+            <text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" font-size="10" font-weight="700" fill="var(--aktc-primary)"><%= driver.risk_score || 0 %>%</text>
+          </svg>
+        </div>
+        <div class="aktc-stat-info" style="margin-left: 0.5rem;">
+          <div class="aktc-stat-label">Your Safety Risk score</div>
+          <div class="aktc-stat-val" style="font-size: 1.15rem; margin-top: 0.25rem;"><%= driver.risk_score || 0 %> / 100</div>
+          <div class="text-secondary small">Category: <strong class="text-capitalize text-<%= driver.risk_category || 'low' %>"><%= driver.risk_category || 'low' %></strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Assigned Vehicle Detail (Left Column) -->
+      <div class="col-lg-6">
+        <div class="aktc-card" style="height: calc(100% - 1.5rem);">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">🚘 Assigned Fleet Vehicle Detail</h2>
+          </div>
+          <div class="aktc-card-body">
+            <% if (!vehicle) { %>
+              <div class="text-center py-5 text-secondary small">
+                ❌ No vehicle currently assigned. Please contact the dispatch desk.
+              </div>
+            <% } else { %>
+              <div class="aktc-focused-entity-card mb-4">
+                <div class="aktc-entity-profile">
+                  <div class="aktc-entity-avatar">
+                    🚛
+                  </div>
+                  <div class="aktc-entity-details">
+                    <h4 class="text-primary"><%= vehicle.plate_number %></h4>
+                    <p><%= vehicle.model %> (<%= vehicle.year %>)</p>
+                  </div>
+                </div>
+                <div>
+                  <span class="aktc-badge aktc-badge-<%= vehicle.risk_category || 'low' %>"><%= vehicle.risk_category || 'low' %></span>
+                </div>
+              </div>
+
+              <div class="aktc-form-group mb-3">
+                <label class="aktc-label">Assigned Route</label>
+                <div class="p-3 bg-light rounded" style="font-weight: 600; font-size: 0.9rem;">
+                  📍 <%= vehicle.assigned_route %>
+                </div>
+              </div>
+
+              <div class="aktc-grid-2 mb-3">
+                <div class="p-2 border rounded text-center">
+                  <span class="d-block small text-secondary">Risk Score</span>
+                  <strong><%= vehicle.risk_score || 0 %>/100</strong>
+                </div>
+                <div class="p-2 border rounded text-center">
+                  <span class="d-block small text-secondary">Service Limit</span>
+                  <strong>Compliant</strong>
+                </div>
+              </div>
+
+              <div class="mt-4 p-3 bg-light rounded small text-secondary" style="line-height: 1.4;">
+                <strong>💡 Operational Guideline:</strong> Report any warning indicators, brake fade, or fluid leaks immediately.
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- My Safety Incident Record (Right Column) -->
+      <div class="col-lg-6">
+        <div class="aktc-card" style="height: calc(100% - 1.5rem);">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">📋 My Road Incident Record (Read-Only)</h2>
+          </div>
+          <div class="aktc-card-body p-0">
+            <div class="aktc-list-container">
+              <% if (incidents.length === 0) { %>
+                <div class="text-center py-5 text-success small">
+                  ✨ Excellent safety record! You have no logged road incident files in this system.
+                </div>
+              <% } else { %>
+                <% incidents.forEach(inc => { %>
+                  <div class="aktc-list-row">
+                    <div class="aktc-list-row-header">
+                      <div class="aktc-list-row-title">
+                        <%= inc.plate_number %>
+                      </div>
+                      <span class="aktc-badge aktc-badge-<%= inc.severity === 'minor' ? 'low' : (inc.severity === 'medium' ? 'medium' : 'high') %>">
+                        <%= inc.severity %>
+                      </span>
+                    </div>
+                    <div class="aktc-list-row-sub">
+                      <span><%= inc.description %></span>
+                      <span class="aktc-arrow-separator">───🚨───</span>
+                      <span>Occurred: <strong><%= inc.occurred_at.toISOString().slice(0, 10) %></strong></span>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,141 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main-container">
+  <%- include('../partials/navbar') %>
+  
+  <main class="aktc-main-content">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h1 class="h3 mb-1">Maintenance Officer Queue</h1>
+        <p class="text-secondary small mb-0">Record vehicle maintenance activities and resolve active system warnings</p>
+      </div>
+      <div class="text-secondary small">
+        System Date: <strong>2026-07-10</strong>
+      </div>
+    </div>
+
+    <div class="row">
+      <!-- Alerts & Logs Column (Left) -->
+      <div class="col-lg-8">
+        <!-- Active Alerts Queue -->
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">⚠️ Active Maintenance Alert Queue</h2>
+            <span class="aktc-badge aktc-badge-high font-monospace"><%= alerts.length %> warnings</span>
+          </div>
+          <div class="aktc-card-body p-0">
+            <% if (alerts.length === 0) { %>
+              <div class="text-center py-4 text-secondary small">
+                ✅ No pending maintenance alerts. All vehicles are in service compliance.
+              </div>
+            <% } else { %>
+              <div class="aktc-list-container">
+                <% alerts.forEach(alert => { %>
+                  <div class="aktc-list-row">
+                    <div class="aktc-list-row-header">
+                      <div class="aktc-list-row-title">
+                        <%= alert.plate_number %> <span class="text-secondary small" style="font-weight: normal;">(<%= alert.model %>)</span>
+                      </div>
+                      <span class="aktc-badge aktc-badge-<%= alert.status %>">
+                        <%= alert.status %>
+                      </span>
+                    </div>
+                    <div class="aktc-list-row-sub">
+                      <span><%= alert.description %></span>
+                      <span class="aktc-arrow-separator">───📅───</span>
+                      <span>Log Date: <strong><%= alert.created_at.toISOString().slice(0, 10) %></strong></span>
+                    </div>
+                  </div>
+                <% }) %>
+              </div>
+            <% } %>
+          </div>
+        </div>
+
+        <!-- Recent Records -->
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">📜 Recent Maintenance History Logs</h2>
+          </div>
+          <div class="aktc-card-body p-0">
+            <div class="aktc-list-container">
+              <% if (records.length === 0) { %>
+                <div class="text-center text-secondary small py-4">No services recorded yet.</div>
+              <% } else { %>
+                <% records.forEach(record => { %>
+                  <div class="aktc-list-row">
+                    <div class="aktc-list-row-header">
+                      <div class="aktc-list-row-title">
+                        <%= record.plate_number %>
+                        <span class="text-secondary small" style="font-weight: normal; margin-left: 0.5rem;"><%= record.model %></span>
+                      </div>
+                      <strong class="font-monospace text-primary small">₦<%= parseFloat(record.cost).toLocaleString(undefined, {minimumFractionDigits: 2}) %></strong>
+                    </div>
+                    <div class="aktc-list-row-sub">
+                      <span>Action: <strong><%= record.service_type %></strong></span>
+                      <span class="aktc-arrow-separator">───🔧───</span>
+                      <span>Done: <%= record.serviced_at.toISOString().slice(0, 10) %></span>
+                      <span class="aktc-arrow-separator">→</span>
+                      <span>Next Due: <strong><%= record.next_due_at.toISOString().slice(0, 10) %></strong></span>
+                    </div>
+                  </div>
+                <% }) %>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Record Form Column (Right) -->
+      <div class="col-lg-4">
+        <div class="aktc-card">
+          <div class="aktc-card-header">
+            <h2 class="aktc-card-title">📝 Record Maintenance Activity</h2>
+          </div>
+          <div class="aktc-card-body">
+            <div id="maint-alert-container"></div>
+            
+            <form id="aktc-maint-form">
+              <div class="aktc-form-group">
+                <label for="maint-vehicle" class="aktc-label">Select Vehicle</label>
+                <select id="maint-vehicle" class="aktc-select" required>
+                  <option value="" disabled selected>-- Select Plate --</option>
+                  <% vehicles.forEach(v => { %>
+                    <option value="<%= v.id %>"><%= v.plate_number %> (<%= v.model %>)</option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="maint-type" class="aktc-label">Service / Repair Type</label>
+                <input type="text" id="maint-type" class="aktc-input" placeholder="e.g. Engine Oil Change, Brake Overhaul" required>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="maint-cost" class="aktc-label">Service Cost (₦)</label>
+                <input type="number" id="maint-cost" class="aktc-input" placeholder="0.00" min="0" step="0.01" required>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="maint-date" class="aktc-label">Date of Service</label>
+                <input type="date" id="maint-date" class="aktc-input" required>
+              </div>
+
+              <div class="aktc-form-group">
+                <label for="maint-next-due" class="aktc-label">Next Maintenance Due Date</label>
+                <input type="date" id="maint-next-due" class="aktc-input" required>
+              </div>
+
+              <button type="submit" class="aktc-btn aktc-btn-primary w-100 mt-3">
+                🔧 Submit Maintenance Record
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<%- include('../partials/footer') %>

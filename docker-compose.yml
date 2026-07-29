@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_12389
+      MYSQL_DATABASE: aktc_fleet_db
+      MYSQL_USER: aktc_user
+      MYSQL_PASSWORD: aktc_secure_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/2-seed.sql
+
+  app:
+    build: .
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      PORT: 3000
+      SESSION_SECRET: aktc_fleetguard_secret_key_1298471923
+      DB_HOST: db
+      DB_USER: aktc_user
+      DB_PASSWORD: aktc_secure_password
+      DB_NAME: aktc_fleet_db
+      DB_PORT: 3306
+      MAINTENANCE_WARNING_DAYS: 7
+      COMPLIANCE_WARNING_DAYS: 30
+    depends_on:
+      - db
+
+volumes:
+  mysql_data:

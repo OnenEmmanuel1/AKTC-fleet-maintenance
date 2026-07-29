@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKTCFleetGuard - Log In</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="aktc-bg-main">
+  <div class="aktc-login-wrapper">
+    <div class="aktc-login-card">
+      <div class="aktc-login-logo">🛡️ AKTC FleetGuard</div>
+      <div class="aktc-login-subtitle">Akwa Ibom Transport Company Fleet Evaluation Console</div>
+      
+      <div id="login-alert-container">
+        <% if (error) { %>
+          <div class="aktc-alert aktc-alert-danger"><%= error %></div>
+        <% } %>
+      </div>
+      
+      <form id="aktc-login-form">
+        <div class="aktc-form-group">
+          <label for="email" class="aktc-label">Corporate Email Address</label>
+          <input type="email" id="email" class="aktc-input" placeholder="e.g. admin@aktc.com" required autocomplete="email">
+        </div>
+        
+        <div class="aktc-form-group">
+          <label for="password" class="aktc-label">Password</label>
+          <input type="password" id="password" class="aktc-input" placeholder="••••••••" required autocomplete="current-password">
+        </div>
+        
+        <button type="submit" class="aktc-btn aktc-btn-primary w-100 mt-2">Log In</button>
+      </form>
+      
+      <div class="text-center mt-4 text-secondary small">
+        Authorized Access Only. All transactions logged.
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

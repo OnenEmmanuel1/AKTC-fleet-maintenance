@@ -1,0 +1,52 @@
+<aside class="aktc-sidebar">
+  <div class="aktc-sidebar-brand">
+    <span>🛡️ AKTC FleetGuard</span>
+  </div>
+  
+  <ul class="aktc-sidebar-menu">
+    <% if (user.role === 'management') { %>
+      <li class="aktc-sidebar-item">
+        <a href="/dashboard" class="aktc-sidebar-link aktc-active">
+          <span>📊 Overview & Analytics</span>
+        </a>
+      </li>
+      <li class="aktc-sidebar-item" style="margin-top: 2rem; padding: 0 1rem; font-size: 0.725rem; color: var(--aktc-text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;">
+        Actions
+      </li>
+      <li class="aktc-sidebar-item" style="padding: 0 0.5rem;">
+        <button id="aktc-recalc-btn" class="aktc-btn aktc-btn-primary w-100 mt-2" style="font-size: 0.75rem; justify-content: flex-start; padding: 0.5rem 0.75rem; border-radius: 10px;">
+          🔄 Force Recalculate
+        </button>
+      </li>
+    <% } %>
+
+    <% if (user.role === 'maintenance_officer') { %>
+      <li class="aktc-sidebar-item">
+        <a href="/dashboard" class="aktc-sidebar-link aktc-active">
+          <span>🔧 Maintenance Queue</span>
+        </a>
+      </li>
+    <% } %>
+
+    <% if (user.role === 'safety_officer') { %>
+      <li class="aktc-sidebar-item">
+        <a href="/dashboard" class="aktc-sidebar-link aktc-active">
+          <span>🚦 Safety & Compliance</span>
+        </a>
+      </li>
+    <% } %>
+
+    <% if (user.role === 'driver') { %>
+      <li class="aktc-sidebar-item">
+        <a href="/dashboard" class="aktc-sidebar-link aktc-active">
+          <span>👤 My Driver Profile</span>
+        </a>
+      </li>
+    <% } %>
+  </ul>
+  
+  <div class="aktc-sidebar-user">
+    <div class="aktc-sidebar-username"><%= user.name %></div>
+    <div class="aktc-sidebar-userrole"><%= user.role.replace('_', ' ') %></div>
+  </div>
+</aside>
