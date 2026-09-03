@@ -3,7 +3,8 @@ const session = require('express-session');
 const path = require('path');
 const cron = require('node-cron');
 const db = require('./config/db');
-const engine = require('./engine/aktcEngine');
+const engine = require('./services/riskEvaluationEngine');
+const scheduler = require('./scheduler');
 require('dotenv').config();
 
 const app = express();
@@ -36,8 +37,14 @@ app.use(express.static(path.join(__dirname, 'public')));
 // 1. Page routes
 const pageAuthRouter = require('./routes/pages/auth');
 const pageDashboardRouter = require('./routes/pages/dashboard');
+const pageEntitiesRouter = require('./routes/pages/entities');
+const pageSafetyOpsRouter = require('./routes/pages/safety_ops');
+const pageAdminOpsRouter = require('./routes/pages/admin_ops');
 app.use('/', pageAuthRouter);
 app.use('/', pageDashboardRouter);
+app.use('/', pageEntitiesRouter);
+app.use('/safety-ops', pageSafetyOpsRouter);
+app.use('/admin-ops', pageAdminOpsRouter);
 
 // 2. API routes
 const apiAuthRouter = require('./routes/api/auth');
@@ -100,7 +107,7 @@ async function startServer() {
 
     // Trigger initial alerts verification and risk calculations on startup
     console.log('Initializing start-up fleet alerts verification...');
-    await engine.checkMaintenanceAlerts();
+    await scheduler.runScheduledChecks();
     console.log('Calculating initial composite safety risk evaluations...');
     await engine.calculateRiskScores();
     console.log('Fleet evaluation engine ready.');
@@ -109,7 +116,7 @@ async function startServer() {
     cron.schedule('0 0 * * *', async () => {
       console.log('Running scheduled daily maintenance alert verification...');
       try {
-        await engine.checkMaintenanceAlerts();
+        await scheduler.runScheduledChecks();
         await engine.calculateRiskScores();
         console.log('Daily fleet safety scans completed.');
       } catch (cronErr) {
@@ -127,3 +134,4 @@ async function startServer() {
 }
 
 startServer();
+// Trigger nodemon restart

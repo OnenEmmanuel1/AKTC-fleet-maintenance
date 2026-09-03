@@ -1,199 +1,292 @@
 <%- include('../partials/header') %>
 <%- include('../partials/sidebar') %>
 
-<div class="aktc-main-container">
+<div class="aktc-main">
   <%- include('../partials/navbar') %>
   
-  <main class="aktc-main-content">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-      <h1 class="h5 font-weight-bold mb-0">Performance overview</h1>
-      <div style="font-size: 0.8rem; color: var(--aktc-text-muted);">
-        Last updated <strong style="color: var(--aktc-text);">Just now</strong>
-      </div>
-    </div>
+  <div class="aktc-content pt-4">
+    <div class="aktc-page-title">Fleet Statistics</div>
 
-    <!-- Summary Widgets Row -->
-    <div class="aktc-grid-4">
-      <div class="aktc-stat-widget">
-        <div class="aktc-stat-header">
-          <div class="aktc-stat-icon">⚠️</div>
-          High Risk Vehicles
-        </div>
-        <div class="aktc-stat-body">
-          <div class="aktc-stat-val"><%= stats.high_risk_vehicles %></div>
-          <% if (stats.high_risk_vehicles > 0) { %>
-            <div class="aktc-stat-trend negative">+<%= stats.high_risk_vehicles %></div>
-          <% } else { %>
-            <div class="aktc-stat-trend positive">0</div>
-          <% } %>
-        </div>
-        <div class="aktc-stat-footer">Vehicles needing attention</div>
-      </div>
+    <!-- Stat Cards Container -->
+    <div class="aktc-stats-grid">
       
-      <div class="aktc-stat-widget">
-        <div class="aktc-stat-header">
-          <div class="aktc-stat-icon">🚛</div>
-          Active Fleet
+      <!-- Total Vehicles -->
+      <div class="aktc-stat-card">
+        <div class="aktc-stat-label">Total Vehicles</div>
+        <div class="aktc-stat-main">
+          <div><span class="aktc-stat-value"><%= vehicles.length %></span><span class="aktc-stat-unit">Unit</span></div>
+          <div class="aktc-stat-trend-wrap">
+            <span class="aktc-trend-up">↗</span>
+            <span class="aktc-trend-text">Current Fleet Size</span>
+          </div>
         </div>
-        <div class="aktc-stat-body">
-          <div class="aktc-stat-val"><%= vehicles.length %></div>
-          <div class="aktc-stat-trend positive">+4.3%</div>
-        </div>
-        <div class="aktc-stat-footer">Total monitored vehicles</div>
       </div>
 
-      <div class="aktc-stat-widget">
-        <div class="aktc-stat-header">
-          <div class="aktc-stat-icon">👤</div>
-          High Risk Drivers
+      <!-- Vehicles in Maintenance -->
+      <div class="aktc-stat-card">
+        <div class="aktc-stat-label">In Maintenance</div>
+        <div class="aktc-stat-main">
+          <div><span class="aktc-stat-value"><%= stats.overdue_count + stats.upcoming_count %></span><span class="aktc-stat-unit">Unit</span></div>
+          <div class="aktc-stat-trend-wrap">
+            <% if (stats.overdue_count > 0) { %>
+              <span class="aktc-trend-down">↘ <%= stats.overdue_count %> Overdue</span>
+            <% } else { %>
+              <span class="aktc-trend-neutral">No overdue</span>
+            <% } %>
+          </div>
         </div>
-        <div class="aktc-stat-body">
-          <div class="aktc-stat-val"><%= stats.high_risk_drivers %></div>
-          <% if (stats.high_risk_drivers > 0) { %>
-            <div class="aktc-stat-trend negative">+<%= stats.high_risk_drivers %></div>
-          <% } else { %>
-            <div class="aktc-stat-trend positive">0</div>
-          <% } %>
-        </div>
-        <div class="aktc-stat-footer">Drivers needing review</div>
       </div>
 
-      <div class="aktc-stat-widget">
-        <div class="aktc-stat-header">
-          <div class="aktc-stat-icon">💥</div>
-          Logged Incidents
+      <!-- Active Drivers -->
+      <div class="aktc-stat-card">
+        <div class="aktc-stat-label">Active Drivers</div>
+        <div class="aktc-stat-main">
+          <div><span class="aktc-stat-value"><%= drivers.length %></span><span class="aktc-stat-unit">Drivers</span></div>
+          <div class="aktc-stat-trend-wrap">
+            <span class="aktc-trend-up">↗</span>
+            <span class="aktc-trend-text">Currently Active</span>
+          </div>
         </div>
-        <div class="aktc-stat-body">
-          <div class="aktc-stat-val"><%= stats.total_incidents %></div>
-          <% if (stats.total_incidents > 0) { %>
-            <div class="aktc-stat-trend negative">-0.5%</div>
-          <% } else { %>
-            <div class="aktc-stat-trend positive">+1.2%</div>
-          <% } %>
-        </div>
-        <div class="aktc-stat-footer">Total incidents reported</div>
       </div>
+
+      <!-- High-Risk Vehicles -->
+      <div class="aktc-stat-card">
+        <div class="aktc-stat-label">High-Risk Vehicles</div>
+        <div class="aktc-stat-main">
+          <div><span class="aktc-stat-value"><%= stats.high_risk_vehicles %></span><span class="aktc-stat-unit">Unit</span></div>
+          <div class="aktc-stat-trend-wrap">
+            <% if (stats.high_risk_vehicles > 0) { %>
+              <span class="aktc-trend-down">↘ Warning</span>
+              <span class="aktc-trend-text">Needs attention</span>
+            <% } else { %>
+              <span class="aktc-trend-up">↗ 0%</span>
+              <span class="aktc-trend-text">All clear</span>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
     </div>
 
-    <!-- Main Layout Grid -->
-    <div class="aktc-dashboard-layout">
-      <!-- Left Column: Monitoring & Map -->
-      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
-        
-        <!-- Fleet Monitoring -->
-        <div class="aktc-card" style="margin-bottom: 0;">
-          <div class="aktc-card-header">
-            <h2 class="aktc-card-title">Fleet monitoring</h2>
-            <select class="aktc-select" style="width: auto; padding: 0.35rem 0.75rem; border-radius: var(--aktc-radius-pill);">
-              <option>Vehicle ID: TRK-134-ABC</option>
-              <% vehicles.forEach(v => { %>
-                <option>Vehicle ID: <%= v.plate_number %></option>
-              <% }) %>
-            </select>
+    <!-- Asymmetric 3-Column Mid Section -->
+    <div class="aktc-mid-grid">
+      
+      <!-- Left Panel - Vehicle Detail -->
+      <div class="aktc-card p-0 overflow-hidden">
+        <div class="p-4">
+          <div class="aktc-card-title">Vehicle Detail</div>
+          <% const topVehicle = vehicles[0]; %>
+          
+          <div class="aktc-detail-img shadow-sm" style="background-image: url('https://images.unsplash.com/photo-1616886985799-a9a3b2b8d0ee?q=80&w=800&auto=format&fit=crop'); background-size: cover; background-position: center;">
+            <!-- Placeholder for bus image -->
           </div>
-          <div class="aktc-card-body p-3">
-            <div class="aktc-media-placeholder" style="height: 200px; background-image: url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=1470&auto=format&fit=crop'); background-size: cover; background-position: center;">
-              <span class="aktc-badge" style="position: absolute; bottom: 10px; left: 10px; background: rgba(255,255,255,0.8); color: var(--aktc-danger);"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--aktc-danger); margin-right:5px;"></span>Live</span>
+
+          <div class="aktc-detail-header mt-3">
+            <div class="aktc-detail-avatar">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></svg>
             </div>
+            <div>
+              <div style="font-weight: 700; font-size: 0.95rem; color: var(--aktc-text-main);"><%= topVehicle.plate_number %></div>
+              <div style="font-size: 0.8rem; color: var(--aktc-text-muted);">Vehicle ID</div>
+            </div>
+          </div>
+
+          <div class="aktc-detail-meta">
+            Model: <%= topVehicle.model %><br>
+            Year: <%= topVehicle.year %>
+          </div>
+
+          <div class="aktc-detail-row">
+            <div class="aktc-detail-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              Assigned Route
+            </div>
+            <div class="aktc-detail-value"><%= topVehicle.assigned_route %></div>
+          </div>
+          
+          <div class="aktc-detail-row">
+            <div class="aktc-detail-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Risk Category
+            </div>
+            <div class="aktc-detail-value" style="text-transform: capitalize;"><%= topVehicle.risk_category %> (<%= topVehicle.risk_score %>)</div>
           </div>
         </div>
-
-        <!-- Logistics Network Map -->
-        <div class="aktc-card" style="margin-bottom: 0; flex-grow: 1;">
-          <div class="aktc-card-header">
-            <h2 class="aktc-card-title">Logistics network map</h2>
-            <div style="cursor: pointer; color: var(--aktc-text-muted);">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
-            </div>
-          </div>
-          <div class="aktc-card-body p-3 d-flex flex-column h-100">
-            <div class="aktc-media-placeholder" style="flex-grow: 1; min-height: 250px; background-image: url('https://images.unsplash.com/photo-1524661135-423995f22d0b?q=80&w=1474&auto=format&fit=crop'); background-size: cover; background-position: center; opacity: 0.8;">
-              <div style="position: absolute; top: 20%; left: 30%; background: var(--aktc-success); padding: 5px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-              <div style="position: absolute; bottom: 30%; right: 40%; background: var(--aktc-success); padding: 5px; border-radius: 50%; color: white; display: flex; align-items: center; justify-content: center;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
-            </div>
-            <div style="display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.8rem; font-weight: 500;">
-              <div style="display: flex; align-items: center; gap: 0.25rem;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--aktc-success);"></span> On schedule</div>
-              <div style="display: flex; align-items: center; gap: 0.25rem;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--aktc-warning);"></span> Delayed</div>
-              <div style="display: flex; align-items: center; gap: 0.25rem;"><span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--aktc-danger);"></span> Issue</div>
-            </div>
-          </div>
-        </div>
-
       </div>
 
-      <!-- Right Column: Fleet Overview -->
-      <div class="aktc-card" style="margin-bottom: 0;">
-        <div class="aktc-card-header" style="border-bottom: none; padding-bottom: 0;">
-          <h2 class="aktc-card-title">Fleet overview</h2>
-          <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <div style="position: relative;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 10px; top: 10px; color: var(--aktc-text-muted);"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-              <input type="text" class="aktc-input" placeholder="Search for Fleet ID.." style="padding-left: 2rem; border-radius: var(--aktc-radius-pill); font-size: 0.8rem; padding-top: 0.4rem; padding-bottom: 0.4rem; max-width: 180px;">
-            </div>
-            <div style="display: flex; gap: 0.25rem; font-size: 0.75rem;">
-              <span style="background: var(--aktc-accent); color: white; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer;">All</span>
-              <span style="color: var(--aktc-text-muted); padding: 0.25rem 0.5rem; cursor: pointer;">In warehouse</span>
-              <span style="color: var(--aktc-text-muted); padding: 0.25rem 0.5rem; cursor: pointer;">On route</span>
-            </div>
-          </div>
+      <!-- Center Panel - Chart -->
+      <div class="aktc-card aktc-chart-card">
+        <div class="aktc-chart-header">
+          <div class="aktc-card-title text-white m-0">Maintenance Cost Trend</div>
+          <div class="aktc-chart-filter">Month</div>
         </div>
-        <div class="aktc-card-body">
-          <div class="aktc-fleet-grid">
-            <% vehicles.forEach((vehicle, index) => { %>
-              <% 
-                const statusColor = vehicle.risk_category === 'high' ? 'danger' : vehicle.risk_category === 'medium' ? 'warning' : 'success';
-                const statusText = vehicle.risk_category === 'high' ? 'Maintenance' : vehicle.risk_category === 'medium' ? 'Loading' : 'On route';
-                
-                // Try to find a driver assigned to this vehicle's route, or just mock it
-                const driverObj = drivers.find(d => d.assigned_route === vehicle.assigned_route) || drivers[index % drivers.length];
-                const driverName = driverObj ? driverObj.name : 'Unknown Driver';
-                
-                // Mock Load status (inverse of risk score for visuals)
-                const loadStatus = 100 - (vehicle.risk_score || 0);
-              %>
-              <div class="aktc-truck-card">
-                <div class="aktc-truck-header">
-                  <div>
-                    <div class="aktc-truck-title"><%= vehicle.model || 'Volvo FH16' %></div>
-                    <div class="aktc-truck-id">ID: <%= vehicle.plate_number %></div>
-                  </div>
-                  <div class="aktc-badge" style="background: var(--aktc-<%= statusColor %>-bg); color: var(--aktc-<%= statusColor %>); border: 1px solid var(--aktc-<%= statusColor %>-bg);"><%= statusText %></div>
-                </div>
-                
-                <div class="aktc-truck-image">
-                  🚛
-                </div>
-                
-                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 0.5rem;">
-                  <div>
-                    <div style="font-size: 0.65rem; color: var(--aktc-text-muted); margin-bottom: 0.25rem;">Driver</div>
-                    <div class="aktc-truck-driver">
-                      <div class="aktc-truck-driver-avatar"><%= driverName.substring(0, 2) %></div>
-                      <%= driverName %>
-                    </div>
-                  </div>
-                  <div style="font-size: 0.65rem; color: var(--aktc-text-muted);">
-                    Updated 2 min ago
-                  </div>
-                </div>
+        <div class="aktc-chart-container">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
 
-                <div style="margin-top: 0.75rem;">
-                  <div style="display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--aktc-text-muted); margin-bottom: 0.25rem;">
-                    <span>Load status</span>
-                    <span><%= loadStatus %>%</span>
+      <!-- Right Panel - Available List -->
+      <div class="aktc-card">
+        <div class="aktc-card-title">Attention Needed</div>
+        <div class="d-flex flex-column" style="gap: 0.5rem; overflow-y: auto; max-height: 400px; padding-right: 0.5rem;">
+          <% 
+             const attentionVehicles = vehicles.filter(v => v.risk_category === 'High' || v.risk_category === 'Medium').slice(0, 5);
+             if (attentionVehicles.length === 0) { 
+          %>
+             <div class="text-muted small">No vehicles require immediate attention.</div>
+          <% } else { %>
+            <% attentionVehicles.forEach((v, idx) => { %>
+              <div class="aktc-list-item <%= idx === 0 ? 'highlight' : '' %>">
+                <div class="aktc-list-icon shadow-sm">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+                <div class="aktc-list-content">
+                  <div class="aktc-list-title"><%= v.plate_number %></div>
+                  <div class="aktc-list-subtitle">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg> Risk: <%= v.risk_score %>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg> <%= v.risk_category %>
                   </div>
-                  <div class="aktc-truck-progress">
-                    <div class="aktc-truck-progress-bar" style="width: <%= loadStatus %>%; background-color: var(--aktc-accent);"></div>
-                  </div>
+                </div>
+                <div>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted"><polyline points="9 18 15 12 9 6"></polyline></svg>
                 </div>
               </div>
             <% }) %>
-          </div>
+          <% } %>
         </div>
       </div>
       
     </div>
-  </main>
+
+    <!-- Recent Activity Table -->
+    <div class="aktc-card">
+      <div class="aktc-card-title">Recent Activity</div>
+      <div class="aktc-table-container">
+        <table class="aktc-table">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Date</th>
+              <th>Vehicle</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentActivity && recentActivity.length > 0) { %>
+              <% recentActivity.forEach((act, idx) => { %>
+                <tr>
+                  <td><%= idx + 1 %></td>
+                  <td><%= act.date %></td>
+                  <td><%= act.vehicle %></td>
+                  <td><%= act.description %></td>
+                  <td>₦<%= parseFloat(act.amount).toLocaleString() %></td>
+                  <td>
+                    <% if (act.status === 'Confirmed') { %>
+                      <span class="aktc-pill aktc-pill-success">Confirmed</span>
+                    <% } else { %>
+                      <span class="aktc-pill aktc-pill-warning">Pending</span>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted">No recent activity logged.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
 </div>
+
+<script>
+  // Setup Chart.js for the center panel
+  document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    
+    // Parse chart data injected from backend
+    const rawData = <%- JSON.stringify(chartData || []) %>;
+    
+    // If no data, use some realistic looking mock data for visual demonstration
+    const labels = rawData.length ? rawData.map(d => d.month) : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'];
+    const dataPoints = rawData.length ? rawData.map(d => d.amount) : [12000, 19000, 15000, 22000, 18000, 32000, 28000, 35000];
+    
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Maintenance Cost',
+          data: dataPoints,
+          borderColor: '#D4F62B', // aktc-accent
+          backgroundColor: 'rgba(212, 246, 43, 0.05)',
+          borderWidth: 3,
+          pointBackgroundColor: '#FFFFFF',
+          pointBorderColor: '#D4F62B',
+          pointBorderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          fill: true,
+          tension: 0.4 // Smooth curves
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: false
+          },
+          tooltip: {
+            backgroundColor: '#FFFFFF',
+            titleColor: '#1C1C1C',
+            bodyColor: '#1C1C1C',
+            padding: 12,
+            borderColor: '#E2E8F0',
+            borderWidth: 1,
+            displayColors: false,
+            callbacks: {
+              label: function(context) {
+                return '₦' + context.parsed.y.toLocaleString();
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: {
+              display: false,
+              drawBorder: false
+            },
+            ticks: {
+              color: '#8B8D97',
+              font: {
+                family: 'Inter',
+                size: 11
+              }
+            }
+          },
+          y: {
+            display: false,
+            grid: {
+              display: false
+            }
+          }
+        },
+        layout: {
+          padding: {
+            top: 20,
+            bottom: 10
+          }
+        }
+      }
+    });
+  });
+</script>
 
 <%- include('../partials/footer') %>

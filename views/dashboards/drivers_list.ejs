@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="aktc-page-title"><%= title %></div>
+    
+    <div class="aktc-card mt-4">
+      <div class="aktc-table-container">
+        <table class="aktc-table">
+          <thead>
+            <tr>
+              <th>Driver Name</th>
+              <th>Email</th>
+              <th>License Number</th>
+              <th>License Expiry</th>
+              <th>Risk Category</th>
+              <th>Risk Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (data && data.length > 0) { %>
+              <% data.forEach(item => { %>
+                <tr>
+                  <td style="font-weight: 600;"><%= item.name %></td>
+                  <td><%= item.email %></td>
+                  <td><%= item.license_number %></td>
+                  <td><%= new Date(item.license_expiry).toLocaleDateString() %></td>
+                  <td>
+                    <% if (item.risk_category === 'High') { %>
+                      <span class="aktc-pill aktc-pill-danger">High Risk</span>
+                    <% } else if (item.risk_category === 'Medium') { %>
+                      <span class="aktc-pill aktc-pill-warning">Medium Risk</span>
+                    <% } else { %>
+                      <span class="aktc-pill aktc-pill-success"><%= item.risk_category || 'Low' %></span>
+                    <% } %>
+                  </td>
+                  <td><%= item.risk_score || 0 %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted p-4">No drivers found.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,12 +1,13 @@
 const express = require('express');
 const router = express.Router();
 const { isAuthenticated } = require('../../middleware/auth');
-const engine = require('../../engine/aktcEngine');
+const engine = require('../../services/riskEvaluationEngine');
+const scheduler = require('../../scheduler');
 
 router.post('/recalculate', isAuthenticated, async (req, res) => {
   try {
     // 1. Re-evaluate maintenance alerts
-    await engine.checkMaintenanceAlerts();
+    await scheduler.runScheduledChecks();
     
     // 2. Recalculate composite risk scores
     await engine.calculateRiskScores();

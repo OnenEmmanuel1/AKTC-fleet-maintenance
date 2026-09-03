@@ -1,0 +1,23 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="aktc-page-title"><%= title %></div>
+    
+    <div class="aktc-card text-center p-5 mt-4">
+      <div style="font-size: 3rem; color: var(--aktc-accent); margin-bottom: 1rem;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <h3 style="color: var(--aktc-text-main);">Page Under Construction</h3>
+      <p style="color: var(--aktc-text-muted); max-width: 500px; margin: 1rem auto;">
+        The <%= title %> module is currently being built. Check back soon for updates to this section.
+      </p>
+      <a href="/dashboard" class="aktc-btn aktc-btn-primary mt-3">Return to Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

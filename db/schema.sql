@@ -72,11 +72,12 @@ CREATE TABLE IF NOT EXISTS `incidents` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS `risk_scores` (
-  `id` INT AUTO_INCREMENT PRIMARY KEY,
-  `entity_type` ENUM('vehicle', 'driver') NOT NULL,
-  `entity_id` INT NOT NULL,
-  `score` INT NOT NULL,
-  `risk_category` ENUM('low', 'medium', 'high') NOT NULL,
-  `calculated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  UNIQUE KEY `idx_entity` (`entity_type`, `entity_id`)
+  `riskScoreId` INT AUTO_INCREMENT PRIMARY KEY,
+  `vehicleId` INT NULL,
+  `driverId` INT NULL,
+  `score` DECIMAL(5,2) NOT NULL,
+  `riskCategory` ENUM('Low', 'Medium', 'High') NOT NULL,
+  `calculatedAt` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_risk_scores_vehicles` FOREIGN KEY (`vehicleId`) REFERENCES `vehicles`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_risk_scores_drivers` FOREIGN KEY (`driverId`) REFERENCES `drivers`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

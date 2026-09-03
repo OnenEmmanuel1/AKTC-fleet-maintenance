@@ -1,0 +1,86 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <div class="aktc-page-title mb-1">Register New Driver</div>
+        <p class="text-muted small mb-0">Link an existing user account to a driver profile and assign a vehicle.</p>
+      </div>
+      <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Dashboard
+      </a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="aktc-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              Driver Information
+            </div>
+          </div>
+          <div>
+            <div id="add-driver-alert-container"></div>
+            
+            <form id="aktc-add-driver-form">
+              <div class="mb-4">
+                <label for="drv-user" class="form-label fw-bold">Select User Account</label>
+                <select id="drv-user" class="form-select" required>
+                  <option value="" disabled selected>-- Select User --</option>
+                  <% if (users.length === 0) { %>
+                    <option value="" disabled>No unassigned users with 'driver' role found.</option>
+                  <% } else { %>
+                    <% users.forEach(u => { %>
+                      <option value="<%= u.id %>"><%= u.name %> (<%= u.email %>)</option>
+                    <% }) %>
+                  <% } %>
+                </select>
+                <div class="form-text small">Only users with the 'driver' role who don't already have a profile are shown.</div>
+              </div>
+
+              <div class="mb-4">
+                <label for="drv-license" class="form-label fw-bold">Driver License Number</label>
+                <input type="text" id="drv-license" class="form-control" placeholder="e.g. DL-12345-AK" required>
+              </div>
+
+              <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                  <label for="drv-license-expiry" class="form-label fw-bold">License Expiry Date</label>
+                  <input type="date" id="drv-license-expiry" class="form-control" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="drv-compliance-expiry" class="form-label fw-bold">Training Expiry Date</label>
+                  <input type="date" id="drv-compliance-expiry" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="drv-vehicle" class="form-label fw-bold">Assign Vehicle</label>
+                <select id="drv-vehicle" class="form-select" required>
+                  <option value="" disabled selected>-- Select Vehicle --</option>
+                  <% vehicles.forEach(v => { %>
+                    <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.model %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2 d-flex justify-content-center align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Register Driver Profile
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

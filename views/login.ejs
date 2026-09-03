@@ -6,37 +6,104 @@
   <title>AKTCFleetGuard - Log In</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .login-split-left {
+      background: linear-gradient(to bottom, rgba(40, 48, 62, 0.9), rgba(40, 48, 62, 0.6)), url('/images/fleet.jpg') no-repeat center center;
+      background-size: cover;
+      color: white;
+    }
+    .custom-input {
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+    .custom-input:focus {
+      background-color: #fff;
+      border-color: #dee2e6;
+      box-shadow: none;
+    }
+    .btn-dark-custom {
+      background-color: #1f232b;
+      border: none;
+      padding: 0.75rem;
+      border-radius: 8px;
+    }
+    .btn-dark-custom:hover {
+      background-color: #15181e;
+    }
+  </style>
 </head>
-<body class="aktc-bg-main">
-  <div class="aktc-login-wrapper">
-    <div class="aktc-login-card">
-      <div class="aktc-login-logo">AKTC FleetGuard</div>
-      <div class="aktc-login-subtitle">Akwa Ibom Transport Company Fleet Evaluation Console</div>
-      
-      <div id="login-alert-container">
-        <% if (error) { %>
-          <div class="aktc-alert aktc-alert-danger"><%= error %></div>
-        <% } %>
+<body class="bg-white m-0 p-0 overflow-hidden">
+  <div class="row g-0 vh-100">
+    
+    <!-- Left Section -->
+    <div class="col-md-6 d-none d-md-flex flex-column justify-content-center p-5 login-split-left position-relative">
+      <div class="position-absolute top-0 start-0 p-5 d-flex align-items-center gap-2">
+        <img src="/images/logo.png" alt="AKTC Logo" height="40" class="rounded">
+        <span class="fs-4 fw-bold">AKTC FleetGuard</span>
       </div>
       
-      <form id="aktc-login-form">
-        <div class="aktc-form-group">
-          <label for="email" class="aktc-label">Corporate Email Address</label>
-          <input type="email" id="email" class="aktc-input" placeholder="e.g. admin@aktc.com" required autocomplete="email">
-        </div>
+      <div class="mt-5">
+        <h1 class="display-5 fw-bold mb-4">Fleets are the bridge that brings us together.</h1>
+        <p class="fs-5 text-light opacity-75">We believe that all commercial vehicles deserve easy access to world-class fleet management solutions.</p>
         
-        <div class="aktc-form-group">
-          <label for="password" class="aktc-label">Password</label>
-          <input type="password" id="password" class="aktc-input" placeholder="••••••••" value="password123" required autocomplete="current-password">
+        <div class="d-flex gap-2 mt-4">
+          <div style="width: 20px; height: 6px; background: white; border-radius: 3px;"></div>
+          <div style="width: 6px; height: 6px; background: rgba(255,255,255,0.3); border-radius: 50%;"></div>
+          <div style="width: 6px; height: 6px; background: rgba(255,255,255,0.3); border-radius: 50%;"></div>
         </div>
-        
-        <button type="submit" class="aktc-btn aktc-btn-primary w-100 mt-2">Log In</button>
-      </form>
-      
-      <div class="text-center mt-4 text-secondary small">
-        Authorized Access Only. All transactions logged.
       </div>
+    </div>
+    
+    <!-- Right Section (Form) -->
+    <div class="col-md-6 d-flex flex-column bg-white position-relative">
+      
+      <div class="d-flex justify-content-end p-4">
+        <select class="form-select border-0 w-auto text-secondary fw-medium" aria-label="Language selection">
+          <option selected>English</option>
+        </select>
+      </div>
+
+      <div class="d-flex flex-column justify-content-center h-100 px-4 px-sm-5 mx-auto" style="max-width: 500px; width: 100%;">
+        <div class="mb-5">
+          <h2 class="fw-bold fs-2 mb-2">Login</h2>
+          <p class="text-secondary">Welcome back! Please enter your email id and password</p>
+        </div>
+        
+        <div id="login-alert-container">
+          <% if (error) { %>
+            <div class="alert alert-danger p-2 mb-4 rounded-3"><%= error %></div>
+          <% } %>
+        </div>
+        
+        <form id="aktc-login-form">
+          <div class="mb-4">
+            <label for="email" class="form-label text-secondary small mb-1">Email ID</label>
+            <input type="email" id="email" class="form-control custom-input" placeholder="guru.pihiano@abcdef.com" required autocomplete="email">
+          </div>
+          
+          <div class="mb-2">
+            <label for="password" class="form-label text-secondary small mb-1">Password</label>
+            <div class="position-relative">
+              <input type="password" id="password" class="form-control custom-input" placeholder="••••••••" value="password123" required autocomplete="current-password">
+              <span class="position-absolute top-50 end-0 translate-middle-y pe-3 text-secondary" style="cursor:pointer;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </span>
+            </div>
+          </div>
+          
+          <div class="d-flex justify-content-end mb-4">
+            <a href="#" class="text-secondary text-decoration-none small fw-medium">Forgot Password?</a>
+          </div>
+          
+          <button type="submit" class="btn btn-dark-custom text-white w-100 fw-medium fs-6">Log In</button>
+        </form>
+      </div>
+      
     </div>
   </div>
 

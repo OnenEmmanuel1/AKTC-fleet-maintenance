@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="aktc-page-title"><%= title %></div>
+    
+    <div class="aktc-card mt-4">
+      <div class="aktc-table-container">
+        <table class="aktc-table">
+          <thead>
+            <tr>
+              <th>Plate Number</th>
+              <th>Model</th>
+              <th>Year</th>
+              <th>Assigned Route</th>
+              <th>Risk Category</th>
+              <th>Risk Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (data && data.length > 0) { %>
+              <% data.forEach(item => { %>
+                <tr>
+                  <td style="font-weight: 600;"><%= item.plate_number %></td>
+                  <td><%= item.model %></td>
+                  <td><%= item.year %></td>
+                  <td><%= item.assigned_route || 'Unassigned' %></td>
+                  <td>
+                    <% if (item.risk_category === 'High') { %>
+                      <span class="aktc-pill aktc-pill-danger">High Risk</span>
+                    <% } else if (item.risk_category === 'Medium') { %>
+                      <span class="aktc-pill aktc-pill-warning">Medium Risk</span>
+                    <% } else { %>
+                      <span class="aktc-pill aktc-pill-success"><%= item.risk_category || 'Low' %></span>
+                    <% } %>
+                  </td>
+                  <td><%= item.risk_score || 0 %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted p-4">No vehicles found.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

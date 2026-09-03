@@ -1,0 +1,53 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="aktc-page-title"><%= title %></div>
+    
+    <div class="aktc-card mt-4">
+      <div class="aktc-table-container">
+        <table class="aktc-table">
+          <thead>
+            <tr>
+              <th>Inspection Date</th>
+              <th>Vehicle Plate</th>
+              <th>Inspector</th>
+              <th>Status</th>
+              <th>Comments</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (data && data.length > 0) { %>
+              <% data.forEach(item => { %>
+                <tr>
+                  <td><%= new Date(item.inspected_at).toLocaleDateString() %></td>
+                  <td style="font-weight: 600;"><%= item.plate_number %></td>
+                  <td><%= item.inspector_name %></td>
+                  <td>
+                    <% if (item.status === 'Failed') { %>
+                      <span class="aktc-pill aktc-pill-danger">Failed</span>
+                    <% } else if (item.status === 'Needs Attention') { %>
+                      <span class="aktc-pill aktc-pill-warning">Needs Attention</span>
+                    <% } else { %>
+                      <span class="aktc-pill aktc-pill-success"><%= item.status %></span>
+                    <% } %>
+                  </td>
+                  <td><%= item.comments || '-' %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="text-center text-muted p-4">No safety inspections found.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

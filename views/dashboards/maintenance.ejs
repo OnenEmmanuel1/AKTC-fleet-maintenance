@@ -1,16 +1,16 @@
 <%- include('../partials/header') %>
 <%- include('../partials/sidebar') %>
 
-<div class="aktc-main-container">
+<div class="aktc-main">
   <%- include('../partials/navbar') %>
   
-  <main class="aktc-main-content">
+  <div class="aktc-content pt-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
       <div>
-        <h1 class="h3 mb-1">Maintenance Officer Queue</h1>
-        <p class="text-secondary small mb-0">Record vehicle maintenance activities and resolve active system warnings</p>
+        <div class="aktc-page-title mb-1">Maintenance Officer Queue</div>
+        <p class="text-muted small mb-0">Record vehicle maintenance activities and resolve active system warnings</p>
       </div>
-      <div class="text-secondary small">
+      <div class="text-muted small">
         System Date: <strong>2026-07-10</strong>
       </div>
     </div>
@@ -19,35 +19,50 @@
       <!-- Alerts & Logs Column (Left) -->
       <div class="col-lg-8">
         <!-- Active Alerts Queue -->
-        <div class="aktc-card">
-          <div class="aktc-card-header">
-            <h2 class="aktc-card-title">⚠️ Active Maintenance Alert Queue</h2>
-            <span class="aktc-badge aktc-badge-high font-monospace"><%= alerts.length %> warnings</span>
+        <div class="aktc-card mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-danger"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              Active Maintenance Alert Queue
+            </div>
+            <span class="badge bg-danger font-monospace"><%= alerts.length %> warnings</span>
           </div>
-          <div class="aktc-card-body p-0">
+          <div class="p-0">
             <% if (alerts.length === 0) { %>
-              <div class="text-center py-4 text-secondary small">
-                ✅ No pending maintenance alerts. All vehicles are in service compliance.
+              <div class="text-center py-4 text-secondary small d-flex flex-column align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-success"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                No pending maintenance alerts. All vehicles are in service compliance.
               </div>
             <% } else { %>
-              <div class="aktc-list-container">
-                <% alerts.forEach(alert => { %>
-                  <div class="aktc-list-row">
-                    <div class="aktc-list-row-header">
-                      <div class="aktc-list-row-title">
-                        <%= alert.plate_number %> <span class="text-secondary small" style="font-weight: normal;">(<%= alert.model %>)</span>
-                      </div>
-                      <span class="aktc-badge aktc-badge-<%= alert.status %>">
-                        <%= alert.status %>
-                      </span>
-                    </div>
-                    <div class="aktc-list-row-sub">
-                      <span><%= alert.description %></span>
-                      <span class="aktc-arrow-separator">───📅───</span>
-                      <span>Log Date: <strong><%= alert.created_at.toISOString().slice(0, 10) %></strong></span>
-                    </div>
-                  </div>
-                <% }) %>
+              <div class="aktc-table-container">
+                <table class="aktc-table">
+                  <thead>
+                    <tr>
+                      <th>Vehicle Plate</th>
+                      <th>Model</th>
+                      <th>Description</th>
+                      <th>Log Date</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% alerts.forEach(alert => { %>
+                      <tr>
+                        <td style="font-weight: 600;"><%= alert.plate_number %></td>
+                        <td><span class="text-secondary small"><%= alert.model %></span></td>
+                        <td><%= alert.description %></td>
+                        <td><%= alert.created_at.toISOString().slice(0, 10) %></td>
+                        <td>
+                          <% if (alert.status === 'overdue') { %>
+                            <span class="aktc-pill aktc-pill-danger" style="text-transform: capitalize;"><%= alert.status %></span>
+                          <% } else { %>
+                            <span class="aktc-pill aktc-pill-warning" style="text-transform: capitalize;"><%= alert.status %></span>
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
               </div>
             <% } %>
           </div>
@@ -55,34 +70,44 @@
 
         <!-- Recent Records -->
         <div class="aktc-card">
-          <div class="aktc-card-header">
-            <h2 class="aktc-card-title">📜 Recent Maintenance History Logs</h2>
-          </div>
-          <div class="aktc-card-body p-0">
-            <div class="aktc-list-container">
-              <% if (records.length === 0) { %>
-                <div class="text-center text-secondary small py-4">No services recorded yet.</div>
-              <% } else { %>
-                <% records.forEach(record => { %>
-                  <div class="aktc-list-row">
-                    <div class="aktc-list-row-header">
-                      <div class="aktc-list-row-title">
-                        <%= record.plate_number %>
-                        <span class="text-secondary small" style="font-weight: normal; margin-left: 0.5rem;"><%= record.model %></span>
-                      </div>
-                      <strong class="font-monospace text-primary small">₦<%= parseFloat(record.cost).toLocaleString(undefined, {minimumFractionDigits: 2}) %></strong>
-                    </div>
-                    <div class="aktc-list-row-sub">
-                      <span>Action: <strong><%= record.service_type %></strong></span>
-                      <span class="aktc-arrow-separator">───🔧───</span>
-                      <span>Done: <%= record.serviced_at.toISOString().slice(0, 10) %></span>
-                      <span class="aktc-arrow-separator">→</span>
-                      <span>Next Due: <strong><%= record.next_due_at.toISOString().slice(0, 10) %></strong></span>
-                    </div>
-                  </div>
-                <% }) %>
-              <% } %>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              Recent Maintenance History Logs
             </div>
+          </div>
+          <div class="p-0">
+            <% if (records.length === 0) { %>
+              <div class="text-center text-secondary small py-4">No services recorded yet.</div>
+            <% } else { %>
+              <div class="aktc-table-container">
+                <table class="aktc-table">
+                  <thead>
+                    <tr>
+                      <th>Vehicle Plate</th>
+                      <th>Action</th>
+                      <th>Done Date</th>
+                      <th>Next Due Date</th>
+                      <th>Cost (₦)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <% records.forEach(record => { %>
+                      <tr>
+                        <td style="font-weight: 600;">
+                          <%= record.plate_number %>
+                          <div class="text-secondary small" style="font-weight: normal;"><%= record.model %></div>
+                        </td>
+                        <td><%= record.service_type %></td>
+                        <td><%= record.serviced_at.toISOString().slice(0, 10) %></td>
+                        <td style="font-weight: 600;"><%= record.next_due_at.toISOString().slice(0, 10) %></td>
+                        <td class="font-monospace text-primary">₦<%= parseFloat(record.cost).toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
           </div>
         </div>
       </div>
@@ -90,16 +115,19 @@
       <!-- Record Form Column (Right) -->
       <div class="col-lg-4">
         <div class="aktc-card">
-          <div class="aktc-card-header">
-            <h2 class="aktc-card-title">📝 Record Maintenance Activity</h2>
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              Record Maintenance Activity
+            </div>
           </div>
-          <div class="aktc-card-body">
+          <div>
             <div id="maint-alert-container"></div>
             
             <form id="aktc-maint-form">
-              <div class="aktc-form-group">
-                <label for="maint-vehicle" class="aktc-label">Select Vehicle</label>
-                <select id="maint-vehicle" class="aktc-select" required>
+              <div class="mb-3">
+                <label for="maint-vehicle" class="form-label fw-bold">Select Vehicle</label>
+                <select id="maint-vehicle" class="form-select" required>
                   <option value="" disabled selected>-- Select Plate --</option>
                   <% vehicles.forEach(v => { %>
                     <option value="<%= v.id %>"><%= v.plate_number %> (<%= v.model %>)</option>
@@ -107,35 +135,36 @@
                 </select>
               </div>
 
-              <div class="aktc-form-group">
-                <label for="maint-type" class="aktc-label">Service / Repair Type</label>
-                <input type="text" id="maint-type" class="aktc-input" placeholder="e.g. Engine Oil Change, Brake Overhaul" required>
+              <div class="mb-3">
+                <label for="maint-type" class="form-label fw-bold">Service / Repair Type</label>
+                <input type="text" id="maint-type" class="form-control" placeholder="e.g. Engine Oil Change, Brake Overhaul" required>
               </div>
 
-              <div class="aktc-form-group">
-                <label for="maint-cost" class="aktc-label">Service Cost (₦)</label>
-                <input type="number" id="maint-cost" class="aktc-input" placeholder="0.00" min="0" step="0.01" required>
+              <div class="mb-3">
+                <label for="maint-cost" class="form-label fw-bold">Service Cost (₦)</label>
+                <input type="number" id="maint-cost" class="form-control" placeholder="0.00" min="0" step="0.01" required>
               </div>
 
-              <div class="aktc-form-group">
-                <label for="maint-date" class="aktc-label">Date of Service</label>
-                <input type="date" id="maint-date" class="aktc-input" required>
+              <div class="mb-3">
+                <label for="maint-date" class="form-label fw-bold">Date of Service</label>
+                <input type="date" id="maint-date" class="form-control" required>
               </div>
 
-              <div class="aktc-form-group">
-                <label for="maint-next-due" class="aktc-label">Next Maintenance Due Date</label>
-                <input type="date" id="maint-next-due" class="aktc-input" required>
+              <div class="mb-3">
+                <label for="maint-next-due" class="form-label fw-bold">Next Maintenance Due Date</label>
+                <input type="date" id="maint-next-due" class="form-control" required>
               </div>
 
-              <button type="submit" class="aktc-btn aktc-btn-primary w-100 mt-3">
-                🔧 Submit Maintenance Record
+              <button type="submit" class="btn btn-primary w-100 mt-3 d-flex justify-content-center align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                Submit Maintenance Record
               </button>
             </form>
           </div>
         </div>
       </div>
     </div>
-  </main>
+  </div>
 </div>
 
 <%- include('../partials/footer') %>

@@ -1,0 +1,85 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <div class="aktc-page-title mb-1">Log Fleet Incident</div>
+        <p class="text-muted small mb-0">Record accidents or incidents involving fleet vehicles and drivers.</p>
+      </div>
+      <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Dashboard
+      </a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="aktc-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-danger"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              Incident / Accident Details
+            </div>
+          </div>
+          <div>
+            <div id="incident-alert-container"></div>
+            
+            <form id="aktc-incident-form">
+              <div class="mb-4">
+                <label for="inc-vehicle" class="form-label fw-bold">Incident Vehicle</label>
+                <select id="inc-vehicle" class="form-select" required>
+                  <option value="" disabled selected>-- Select Plate --</option>
+                  <% vehicles.forEach(v => { %>
+                    <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.model %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <label for="inc-driver" class="form-label fw-bold">Involved Driver</label>
+                <select id="inc-driver" class="form-select" required>
+                  <option value="" disabled selected>-- Select Driver --</option>
+                  <% drivers.forEach(d => { %>
+                    <option value="<%= d.id %>"><%= d.name %> (<%= d.license_number %>)</option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                  <label for="inc-severity" class="form-label fw-bold">Incident Severity</label>
+                  <select id="inc-severity" class="form-select" required>
+                    <option value="minor">Minor Damage</option>
+                    <option value="medium">Medium Severity</option>
+                    <option value="major">Major Accident</option>
+                  </select>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="inc-date" class="form-label fw-bold">Incident Date</label>
+                  <input type="date" id="inc-date" class="form-control" required>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="inc-desc" class="form-label fw-bold">Accident Description</label>
+                <textarea id="inc-desc" class="form-control" rows="4" placeholder="Detail any injuries, collisions, or structural damage..." required></textarea>
+              </div>
+
+              <button type="submit" class="btn btn-danger w-100 py-2 d-flex justify-content-center align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                File Road Incident Report
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

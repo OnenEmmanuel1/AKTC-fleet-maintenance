@@ -16,18 +16,24 @@ router.get('/dashboard', isAuthenticated, async (req, res) => {
     if (user.role === 'management') {
       // 1. Vehicles list with risk scores
       const [vehicles] = await db.query(`
-        SELECT v.*, r.score as risk_score, r.risk_category 
+        SELECT v.*, r.score as risk_score, r.riskCategory as risk_category 
         FROM vehicles v 
-        LEFT JOIN risk_scores r ON r.entity_type = 'vehicle' AND r.entity_id = v.id
+        LEFT JOIN (
+          SELECT vehicleId, score, riskCategory, ROW_NUMBER() OVER(PARTITION BY vehicleId ORDER BY calculatedAt DESC) as rn
+          FROM risk_scores WHERE vehicleId IS NOT NULL
+        ) r ON r.vehicleId = v.id AND r.rn = 1
         ORDER BY COALESCE(r.score, 0) DESC
       `);
       
       // 2. Drivers list with risk scores
       const [drivers] = await db.query(`
-        SELECT d.*, u.name, u.email, r.score as risk_score, r.risk_category 
+        SELECT d.*, u.name, u.email, r.score as risk_score, r.riskCategory as risk_category 
         FROM drivers d 
         JOIN users u ON u.id = d.user_id 
-        LEFT JOIN risk_scores r ON r.entity_type = 'driver' AND r.entity_id = d.id
+        LEFT JOIN (
+          SELECT driverId, score, riskCategory, ROW_NUMBER() OVER(PARTITION BY driverId ORDER BY calculatedAt DESC) as rn
+          FROM risk_scores WHERE driverId IS NOT NULL
+        ) r ON r.driverId = d.id AND r.rn = 1
         ORDER BY COALESCE(r.score, 0) DESC
       `);
       
@@ -39,19 +45,45 @@ router.get('/dashboard', isAuthenticated, async (req, res) => {
         "SELECT COUNT(*) as upcoming_count FROM maintenance_alerts WHERE status = 'upcoming'"
       );
       const [[{ high_risk_vehicles }]] = await db.query(
-        "SELECT COUNT(*) as high_risk_vehicles FROM risk_scores WHERE entity_type = 'vehicle' AND risk_category = 'high'"
+        "SELECT COUNT(*) as high_risk_vehicles FROM (SELECT riskCategory, ROW_NUMBER() OVER(PARTITION BY vehicleId ORDER BY calculatedAt DESC) as rn FROM risk_scores WHERE vehicleId IS NOT NULL) r WHERE r.rn = 1 AND r.riskCategory = 'High'"
       );
       const [[{ high_risk_drivers }]] = await db.query(
-        "SELECT COUNT(*) as high_risk_drivers FROM risk_scores WHERE entity_type = 'driver' AND risk_category = 'high'"
+        "SELECT COUNT(*) as high_risk_drivers FROM (SELECT riskCategory, ROW_NUMBER() OVER(PARTITION BY driverId ORDER BY calculatedAt DESC) as rn FROM risk_scores WHERE driverId IS NOT NULL) r WHERE r.rn = 1 AND r.riskCategory = 'High'"
       );
       const [[{ total_incidents }]] = await db.query(
         "SELECT COUNT(*) as total_incidents FROM incidents"
       );
       
+      // 4. Chart Data (Monthly Maintenance Cost mapped to Revenue chart)
+      const [chartData] = await db.query(`
+        SELECT 
+          DATE_FORMAT(serviced_at, '%b') as month,
+          SUM(cost) as amount
+        FROM maintenance_records
+        GROUP BY MONTH(serviced_at), DATE_FORMAT(serviced_at, '%b')
+        ORDER BY MONTH(serviced_at)
+      `);
+      
+      // 5. Recent Activity Table
+      const [recentActivity] = await db.query(`
+        SELECT 
+          'Maintenance' as type, 
+          DATE_FORMAT(mr.serviced_at, '%b %d, %Y') as date, 
+          v.plate_number as vehicle,
+          mr.service_type as description, 
+          mr.cost as amount, 
+          CASE WHEN mr.serviced_at > CURDATE() THEN 'Pending' ELSE 'Confirmed' END as status
+        FROM maintenance_records mr
+        JOIN vehicles v ON v.id = mr.vehicle_id
+        ORDER BY mr.serviced_at DESC LIMIT 5
+      `);
+      
       return res.render('dashboards/management', {
         user,
         vehicles,
         drivers,
+        chartData,
+        recentActivity,
         stats: {
           overdue_count,
           upcoming_count,
@@ -143,10 +175,13 @@ router.get('/dashboard', isAuthenticated, async (req, res) => {
     } else if (user.role === 'driver') {
       // 1. Fetch driver specific profile details
       const [driverRows] = await db.query(`
-        SELECT d.*, u.name, u.email, r.score as risk_score, r.risk_category 
+        SELECT d.*, u.name, u.email, r.score as risk_score, r.riskCategory as risk_category 
         FROM drivers d 
         JOIN users u ON u.id = d.user_id 
-        LEFT JOIN risk_scores r ON r.entity_type = 'driver' AND r.entity_id = d.id 
+        LEFT JOIN (
+          SELECT driverId, score, riskCategory, ROW_NUMBER() OVER(PARTITION BY driverId ORDER BY calculatedAt DESC) as rn
+          FROM risk_scores WHERE driverId IS NOT NULL
+        ) r ON r.driverId = d.id AND r.rn = 1
         WHERE u.id = ?
       `, [user.id]);
       
@@ -159,9 +194,12 @@ router.get('/dashboard', isAuthenticated, async (req, res) => {
       let vehicle = null;
       if (driver.assigned_vehicle_id) {
         const [vehicleRows] = await db.query(`
-          SELECT v.*, r.score as risk_score, r.risk_category 
+          SELECT v.*, r.score as risk_score, r.riskCategory as risk_category 
           FROM vehicles v 
-          LEFT JOIN risk_scores r ON r.entity_type = 'vehicle' AND r.entity_id = v.id 
+          LEFT JOIN (
+            SELECT vehicleId, score, riskCategory, ROW_NUMBER() OVER(PARTITION BY vehicleId ORDER BY calculatedAt DESC) as rn
+            FROM risk_scores WHERE vehicleId IS NOT NULL
+          ) r ON r.vehicleId = v.id AND r.rn = 1
           WHERE v.id = ?
         `, [driver.assigned_vehicle_id]);
         if (vehicleRows.length > 0) {

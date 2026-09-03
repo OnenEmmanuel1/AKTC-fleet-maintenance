@@ -1,0 +1,63 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="aktc-page-title"><%= title %></div>
+    
+    <div class="aktc-card mt-4">
+      <div class="aktc-table-container">
+        <table class="aktc-table">
+          <thead>
+            <tr>
+              <th>Calculated Date</th>
+              <th>Entity Type</th>
+              <th>Entity Detail</th>
+              <th>Risk Score</th>
+              <th>Risk Category</th>
+              <th>Factors</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (data && data.length > 0) { %>
+              <% data.forEach(item => { %>
+                <tr>
+                  <td><%= new Date(item.calculatedAt).toLocaleDateString() %></td>
+                  <td>
+                    <% if (item.vehicleId) { %>
+                      <span class="aktc-pill" style="background: var(--aktc-bg); color: var(--aktc-text-main);">Vehicle</span>
+                    <% } else { %>
+                      <span class="aktc-pill" style="background: var(--aktc-border); color: var(--aktc-text-main);">Driver</span>
+                    <% } %>
+                  </td>
+                  <td style="font-weight: 600;">
+                    <%= item.vehicleId ? item.plate_number : item.driver_name %>
+                  </td>
+                  <td><%= item.score %></td>
+                  <td>
+                    <% if (item.riskCategory === 'High') { %>
+                      <span class="aktc-pill aktc-pill-danger">High</span>
+                    <% } else if (item.riskCategory === 'Medium') { %>
+                      <span class="aktc-pill aktc-pill-warning">Medium</span>
+                    <% } else { %>
+                      <span class="aktc-pill aktc-pill-success"><%= item.riskCategory %></span>
+                    <% } %>
+                  </td>
+                  <td><small style="color: var(--aktc-text-muted);"><%= item.factors ? JSON.stringify(item.factors) : '-' %></small></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="6" class="text-center text-muted p-4">No risk history records found.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

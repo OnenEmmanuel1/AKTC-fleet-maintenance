@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const db = require('../../config/db');
 const { isAuthenticated, hasRole } = require('../../middleware/auth');
-const engine = require('../../engine/aktcEngine');
+const engine = require('../../services/riskEvaluationEngine');
 
 // Create vehicle safety inspection (Safety Officer only)
 router.post('/inspections', isAuthenticated, hasRole(['safety_officer']), async (req, res) => {

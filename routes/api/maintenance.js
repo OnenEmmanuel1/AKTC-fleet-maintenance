@@ -2,7 +2,8 @@ const express = require('express');
 const router = express.Router();
 const db = require('../../config/db');
 const { isAuthenticated, hasRole } = require('../../middleware/auth');
-const engine = require('../../engine/aktcEngine');
+const engine = require('../../services/riskEvaluationEngine');
+const scheduler = require('../../scheduler');
 
 // Log new maintenance record (Maintenance Officer only)
 router.post('/', isAuthenticated, hasRole(['maintenance_officer']), async (req, res) => {
@@ -21,7 +22,7 @@ router.post('/', isAuthenticated, hasRole(['maintenance_officer']), async (req, 
     );
     
     // 2. Re-evaluate alerts
-    await engine.checkMaintenanceAlerts();
+    await scheduler.runScheduledChecks();
     
     // 3. Recalculate risk scores
     await engine.calculateRiskScores();

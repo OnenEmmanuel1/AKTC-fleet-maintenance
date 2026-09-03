@@ -1,0 +1,109 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <div class="aktc-page-title mb-1">Record Vehicle Safety Inspection</div>
+        <p class="text-muted small mb-0">File a new technical safety inspection report for a vehicle.</p>
+      </div>
+      <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Dashboard
+      </a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="aktc-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              Inspection Details
+            </div>
+          </div>
+          <div>
+            <div id="inspect-alert-container"></div>
+            
+            <form id="aktc-inspect-form">
+              <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                  <label for="inspect-vehicle" class="form-label fw-bold">Vehicle Plate</label>
+                  <select id="inspect-vehicle" class="form-select" required>
+                    <option value="" disabled selected>-- Select Vehicle --</option>
+                    <% vehicles.forEach(v => { %>
+                      <option value="<%= v.id %>"><%= v.plate_number %> - <%= v.model %></option>
+                    <% }) %>
+                  </select>
+                </div>
+                
+                <div class="col-md-6">
+                  <label for="inspect-date" class="form-label fw-bold">Inspection Date</label>
+                  <input type="date" id="inspect-date" class="form-control" required>
+                </div>
+              </div>
+
+              <!-- Checklist Grid -->
+              <h3 class="h6 mb-3 border-bottom pb-2">Technical Checklist Checkpoints</h3>
+              <div class="aktc-checklist-grid mb-4">
+                <div class="aktc-checklist-item">
+                  <label class="form-label fw-bold small mb-1">Braking System</label>
+                  <select id="chk-brakes" class="form-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="form-label fw-bold small mb-1">Tire Condition</label>
+                  <select id="chk-tires" class="form-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="form-label fw-bold small mb-1">Lights / Indicator</label>
+                  <select id="chk-lights" class="form-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="form-label fw-bold small mb-1">Steering / Susp.</label>
+                  <select id="chk-steering" class="form-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <div class="aktc-checklist-item">
+                  <label class="form-label fw-bold small mb-1">Fluids & Leaks</label>
+                  <select id="chk-fluids" class="form-select">
+                    <option value="pass">Pass</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label for="inspect-overall" class="form-label fw-bold">Overall Evaluation</label>
+                <select id="inspect-overall" class="form-select" required>
+                  <option value="pass">PASS (Meets roadworthy standards)</option>
+                  <option value="fail">FAIL (Defects detected - alert triggered)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2 d-flex justify-content-center align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                File Safety Inspection
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -53,12 +53,12 @@ INSERT INTO `incidents` (`id`, `vehicle_id`, `driver_id`, `description`, `severi
 (3, 5, 3, 'Slipped off wet asphalt on Abuja highway; passenger vehicle sustained body damage.', 'medium', '2026-05-10');
 
 -- Seed Risk Scores
-INSERT INTO `risk_scores` (`entity_type`, `entity_id`, `score`, `risk_category`) VALUES
-('vehicle', 1, 0, 'low'),
-('vehicle', 2, 80, 'high'),
-('vehicle', 3, 45, 'medium'),
-('vehicle', 4, 40, 'medium'),
-('vehicle', 5, 55, 'medium'),
-('driver', 1, 0, 'low'),
-('driver', 2, 55, 'medium'),
-('driver', 3, 100, 'high');
+INSERT INTO `risk_scores` (`vehicleId`, `driverId`, `score`, `riskCategory`) VALUES
+(1, NULL, 0, 'Low'),
+(2, NULL, 80, 'High'),
+(3, NULL, 45, 'Medium'),
+(4, NULL, 40, 'Medium'),
+(5, NULL, 55, 'Medium'),
+(NULL, 1, 0, 'Low'),
+(NULL, 2, 55, 'Medium'),
+(NULL, 3, 100, 'High');

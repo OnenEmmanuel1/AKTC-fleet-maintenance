@@ -4,7 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const container = document.getElementById(containerId);
     if (container) {
       container.innerHTML = `
-        <div class="aktc-alert aktc-alert-${type}">
+        <div class="alert alert-${type}">
           ${message}
         </div>
       `;
@@ -115,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inspectForm = document.getElementById('aktc-inspect-form');
   if (inspectForm) {
     // Automatically flag overall result as fail if any checkpoint fails
-    const checkpoints = inspectForm.querySelectorAll('.aktc-checkpoint-select');
+    const checkpoints = inspectForm.querySelectorAll('.form-select');
     const overallSelect = document.getElementById('inspect-overall');
     
     checkpoints.forEach(cp => {
@@ -336,7 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
                   <td>${row.compliance_expiry}</td>
                   <td>${row.risk_score}</td>
                   <td>
-                    <span class="aktc-badge aktc-badge-${row.risk_category}">${row.risk_category}</span>
+                    <span class="badge badge-${row.risk_category}">${row.risk_category}</span>
                   </td>
                   <td>${row.total_incidents}</td>
                 </tr>
@@ -366,13 +366,13 @@ document.addEventListener('DOMContentLoaded', () => {
                   <td>${row.assigned_route}</td>
                   <td>${row.risk_score}</td>
                   <td>
-                    <span class="aktc-badge aktc-badge-${row.risk_category}">${row.risk_category}</span>
+                    <span class="badge badge-${row.risk_category}">${row.risk_category}</span>
                   </td>
                   <td>${parseFloat(row.total_maintenance_cost).toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
                   <td>${row.total_maintenance_count}</td>
                   <td>
-                    <span style="color: var(--aktc-success); font-weight:600">${row.passed_inspections}</span> / 
-                    <span style="color: var(--aktc-danger); font-weight:600">${row.failed_inspections}</span>
+                    <span style="color: var(--text-success); font-weight:600">${row.passed_inspections}</span> / 
+                    <span style="color: var(--text-danger); font-weight:600">${row.failed_inspections}</span>
                   </td>
                   <td>${row.total_incidents}</td>
                 </tr>

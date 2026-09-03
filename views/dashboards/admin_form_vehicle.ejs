@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="aktc-main">
+  <%- include('../partials/navbar') %>
+  
+  <div class="aktc-content pt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <div class="aktc-page-title mb-1">Register New Vehicle</div>
+        <p class="text-muted small mb-0">Add a new vehicle to the company fleet database.</p>
+      </div>
+      <a href="/dashboard" class="btn btn-outline-secondary btn-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-1"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Dashboard
+      </a>
+    </div>
+
+    <div class="row justify-content-center">
+      <div class="col-lg-6">
+        <div class="aktc-card">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="aktc-card-title m-0 d-flex align-items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><rect x="2" y="7" width="20" height="15" rx="2" ry="2"></rect><polyline points="17 2 12 7 7 2"></polyline></svg>
+              Vehicle Information
+            </div>
+          </div>
+          <div>
+            <div id="add-vehicle-alert-container"></div>
+            
+            <form id="aktc-add-vehicle-form">
+              <div class="mb-4">
+                <label for="veh-plate" class="form-label fw-bold">Plate Number</label>
+                <input type="text" id="veh-plate" class="form-control" placeholder="e.g. AKTC-01A" required>
+              </div>
+
+              <div class="mb-4">
+                <label for="veh-model" class="form-label fw-bold">Vehicle Model</label>
+                <input type="text" id="veh-model" class="form-control" placeholder="e.g. Toyota HiAce Bus" required>
+              </div>
+
+              <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                  <label for="veh-year" class="form-label fw-bold">Manufacturing Year</label>
+                  <input type="number" id="veh-year" class="form-control" min="2000" max="2100" placeholder="2022" required>
+                </div>
+
+                <div class="col-md-6">
+                  <label for="veh-route" class="form-label fw-bold">Assigned Route</label>
+                  <input type="text" id="veh-route" class="form-control" placeholder="e.g. Uyo to Calabar" required>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2 d-flex justify-content-center align-items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                Register Vehicle
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
